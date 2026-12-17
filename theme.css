@@ -133,6 +133,11 @@ footer{text-align:center;padding:12px 16px;color:var(--muted);font-size:13px}
 .walk-graph circle{fill:#1f3a5f}.walk-graph text{text-anchor:middle;font-weight:700}
 .walk-graph .node-label{fill:white}.walk-graph .edge-weight{fill:var(--ink);stroke:var(--card);stroke-width:5px;paint-order:stroke}
 .walk-match{background:var(--warnbg);color:var(--warn);font-weight:800}
+.walk-comparison{margin:15px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.walk-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:8px}
+.walk-settings label{display:grid;align-content:start;gap:4px}
+.walk-settings input,.walk-settings select{width:100%}
+.walk-recall{background:var(--accbg)}
 @media(max-width:540px){
   .course-flow{grid-template-columns:1fr}
   .course-flow li:not(:last-child)::after{content:'↓';right:50%;top:auto;bottom:-20px}

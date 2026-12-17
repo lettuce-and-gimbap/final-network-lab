@@ -18,6 +18,114 @@ const example=messages.map(([minute,id])=>minute+','+id).join('\n');
 const names=['주제 설정','원문 로그','전환과 엣지','행렬과 그래프','중심성과 구조','QAP 상관','DCL 따라 하기'];
 const colors=['#2376b6','#9b4c19'];
 let stage=0,gap=30,edge=[0,1];
+const defaults={gap:30,cut:1,mode:'forward',binary:false,min:3,method:'절대차',a:5,control:'none'};
+let base={...defaults},compareConfig={...defaults};
+const concepts=[
+ ['연구 단위','“A가 몇 번 말했나”와 “A가 누구 다음에 말했나” 중 어느 것이 쌍 단위의 질문인가요?',['A의 발화량','다음 발화자의 관계'],1,'전환의 한 행은 이전 작성자와 이후 작성자라는 두 사람의 정보에 해당합니다.'],
+ ['세션 분리','연속 발화 간격이 34분이고 기준이 34분 초과라면?', ['같은 세션','별도 세션'],0,'34는 34를 초과하지 않습니다. 33분을 초과하는 기준이라면 두 발화가 분리됩니다.'],
+ ['Weight','A→B가 두 번이고 B→A가 한 번일 때 방향 관계 A→B의 Weight는?', ['1','2','3'],1,'A→B 두 건만 해당 방향에 누적합니다. 양방향을 합치는 규칙에서는 A–B가 3입니다.'],
+ ['행과 열','행은 이전 작성자, 열은 다음 작성자입니다. B행 A열은?', ['A 다음에 B','B 다음에 A'],1,'행의 B가 출발이고 열의 A가 도착입니다.'],
+ ['차수와 강도','한 명이 B를 향해 두 번 연결했다면 B의 내향 차수와 강도는?', ['차수 1, 강도 2','차수 2, 강도 1'],0,'차수는 서로 다른 출발자 수, 강도는 들어오는 Weight의 합입니다.'],
+ ['순열검정','Y에서 A와 E의 대응을 바꿀 때 어떻게 하나요?', ['두 행만 교환','두 행과 두 열을 모두 교환'],1,'같은 노드 라벨을 행과 열에서 함께 바꿔 Y의 관계 구조를 보존합니다.'],
+ ['결과 해석','선형 MR-QAP에서 X의 b를 읽을 때 기준은?', ['X가 1단위 달라지고 나머지 투입 X가 같은 경우','다른 X도 같이 1씩 상승하는 경우'],0,'조건부 기울기는 다른 X가 같을 때 해당 X 한 단위에 대응하는 Y의 예측 변화량입니다.']
+];
+function recall(i){
+ const [term,prompt,choices,answer,why]=concepts[i];
+ const key='sna-walk-recall-'+i;
+ const remembered=load(key)==='1';
+ const html='<details class="walk-recall"'+(remembered?'':' open')+'><summary>선행 개념 점검 · '+term+(remembered?' · 확인 완료':'')+'</summary><p>'+prompt+'</p><div class="row">'+choices.map((choice,j)=>'<button type="button" data-recall="'+j+'">'+choice+'</button>').join('')+'</div><p id="walk-recall-feedback" role="status">'+(remembered?why:'')+'</p></details>';
+ return {html,key,answer,why};
+}
+function runConfig(config){
+ const run=build(example,config.gap,config.mode,config.binary,config.cut);
+ const directed=['forward','reverse'].includes(config.mode);
+ const values=[config.a,...scores.slice(1)];
+ const x=matrix((i,j)=>conversions[config.method](values[i],values[j]));
+ const asymmetric=x.some((r,i)=>r.some((v,j)=>v!==x[j][i]));
+ const edges=edgeRows(run.ties).filter(([a,b])=>directed||a<b);
+ const groups=cliques(run.ties,false,config.min);
+ return {...run,x,edges,groups,directed,asymmetric,fit:!directed&&asymmetric?null:qap(x,run.ties)};
+}
+const modeLabels={forward:'이전 → 이후',reverse:'이후 → 이전',either:'비방향 · 합집합',mutual:'비방향 · 상호 관계만'};
+const controlLabels={none:'통제 행렬 없음',sender:'송신자의 발화량',receiver:'수신자의 발화량',distance:'발화량 절대차'};
+const types={
+ '합':'두 사람의 속성값을 더합니다. 양의 계수는 속성 총량이 큰 쌍에서 Y가 더 큰 방향입니다.',
+ '평균':'합을 2로 나눠 한 사람당 평균으로 읽습니다. Pearson r은 양의 상수 배율을 바꿔도 같습니다. 회귀의 원단위 계수는 달라질 수 있습니다.',
+ '곱':'두 사람의 양수 속성값을 곱합니다. 합이 같은 5+1과 3+3은 각각 5와 9라는 곱으로 구별됩니다.',
+ 'Difference · 부호 있는 차':'행 사람에서 열 사람의 값을 뺍니다. A→B와 B→A에서 부호가 바뀌므로 방향이 있는 질문에 사용합니다.',
+ '절대차':'두 사람의 격차 크기입니다. 음의 계수는 차이가 작은 쌍에서 Y가 큰 방향입니다.',
+ '연속형 유사성 예시 · 음의 절대차':'격차가 작을수록 값이 큽니다. 절대차에서 부호만 바뀌므로 r의 부호가 뒤집히며 같은 양측 검정의 p는 같습니다.',
+ 'Identity · 동일성':'두 값이 같으면 1, 다르면 0입니다. 모든 비대각 값이 같으면 Pearson r은 정의되지 않습니다.',
+ '송신자':'행 사람의 점수를 해당 행의 쌍에 반복합니다. X 1점은 관계를 보내는 사람의 속성 1점입니다.',
+ '수신자':'열 사람의 점수를 해당 열의 쌍에 반복합니다. X 1점은 관계를 받는 사람의 속성 1점입니다.'
+};
+const selects=(options,selected)=>Object.entries(options).map(([value,label])=>'<option value="'+value+'"'+(value===selected?' selected':'')+'>'+label+'</option>').join('');
+function compareStage(i){
+ const a=runConfig(base),b=runConfig(compareConfig);
+ const old=base,cur=compareConfig;
+ const summarize=(label,u,v)=>[label,u,v];
+ const settings=table(['비교 조건','기준안','현재안'],[
+  summarize('세션 분리 · 분 초과',old.gap,cur.gap),summarize('최소 집계 Weight',old.cut,cur.cut),
+  summarize('방향 규칙',modeLabels[old.mode],modeLabels[cur.mode]),summarize('최종 관계 값',old.binary?'0/1':'횟수',cur.binary?'0/1':'횟수'),
+  summarize('최소 클리크 크기',old.min,cur.min),summarize('관심도 X 변환',old.method,cur.method),summarize('A의 관심도',old.a,cur.a),
+  summarize('회귀의 통제 행렬',controlLabels[old.control],controlLabels[cur.control])
+ ]);
+ const control='<div class="walk-settings"><label>세션 분리 기준 · 분 초과<input id="compare-gap" type="number" min="0" max="240" step="1" value="'+cur.gap+'"></label><label>최소 집계 Weight<input id="compare-cut" type="number" min="1" max="20" step="1" value="'+cur.cut+'"></label><label>관계 방향<select id="compare-mode">'+selects(modeLabels,cur.mode)+'</select></label><label>최종 관계 값<select id="compare-binary">'+selects({false:'횟수 유지',true:'0/1로 이진화'},String(cur.binary))+'</select></label><label>최소 클리크 크기<input id="compare-min" type="number" min="2" max="5" step="1" value="'+cur.min+'"></label><label>관심도 X 변환<select id="compare-method">'+selects(Object.fromEntries(Object.keys(conversions).map(k=>[k,k])),cur.method)+'</select></label><label>A의 관심도 점수<input id="compare-a" type="number" min="1" max="5" step="1" value="'+cur.a+'"></label><label>회귀의 통제 행렬<select id="compare-control">'+selects(controlLabels,cur.control)+'</select></label></div>';
+ const deltas=a.transitions.flatMap((left,k)=>{
+   const right=b.transitions[k];
+   return left[4]===right[4]?[]:[[left[0]+' → '+left[1],left[1]-left[0],ids[left[2]]+' → '+ids[left[3]],left[4],right[4]]];
+ });
+ const changed=ids.flatMap((name,r)=>ids.flatMap((to,c)=>
+   a.ties[r][c]===b.ties[r][c]?[]:[[name+' → '+to,a.weights[r][c],b.weights[r][c],a.ties[r][c],b.ties[r][c]]]
+ ));
+ const nodeMetrics=(s,k)=>[
+   s.ties.filter(row=>row[k]>0).length,s.ties[k].filter(Boolean).length,
+   s.ties.reduce((sum,row)=>sum+row[k],0),s.ties[k].reduce((sum,v)=>sum+v,0),
+   (betweenness(s.ties)[k]/(s.directed?1:2)).toFixed(2)
+ ];
+ const groupSummary=s=>s.groups.map(g=>g.map(j=>ids[j]).join('·')).join(', ')||'없음';
+ const formatQap=s=>s.fit?s.fit.r.toFixed(3)+' / '+s.fit.p.toFixed(3)+' ('+s.fit.extreme+'/120)':s.asymmetric&&!s.directed?'방향성 X와 비방향 Y의 조합 · X 변환을 다시 선택':'X 또는 Y가 상수 · r 계산 불가';
+ function formatRegression(s,config){
+   if(!s.fit)return '계산 불가 · X와 Y 확인';
+   if(!s.directed&&['sender','receiver'].includes(config.control))return '비방향 Y에는 대칭 통제 행렬 선택';
+   const activity=ids.map(id=>messages.filter(row=>row[1]===id).length);
+   const controls={sender:(i)=>activity[i],receiver:(_,j)=>activity[j],distance:(i,j)=>Math.abs(activity[i]-activity[j])};
+   const xs=config.control==='none'?[s.x]:[s.x,matrix(controls[config.control])];
+   const fit=regressionQap(xs,s.ties,false);
+   return fit?'b='+fit.coeff[1].toFixed(3)+' / p='+fit.p[1].toFixed(3):'계산 불가 · 상수 또는 완전 중복 X';
+ }
+ const relationType='현재안에서 '+modeLabels[cur.mode]+' 규칙을 적용했습니다. '+({
+  forward:'먼저 말한 사람이 행, 다음 사람이 열입니다.',
+  reverse:'다음 사람이 행, 먼저 말한 사람이 열입니다. 기준안도 같은 세션·컷이고 방향만 바뀌면 행렬이 전치됩니다.',
+  either:'한 방향만 연결되어도 무방향 관계를 남기고 방향별 횟수를 합합니다.',
+  mutual:'두 방향이 모두 관찰된 쌍만 남기고 두 방향의 횟수를 합합니다.'
+ })[cur.mode]+' 최소 Weight를 먼저 적용한 뒤, 이진화하면 남은 값만 1로 바꿉니다.';
+ const structure=table(['지표','기준안','현재안'],[
+  ['엣지 수',a.edges.length,b.edges.length],['밀도',(a.edges.length/(a.directed?20:10)).toFixed(2),(b.edges.length/(b.directed?20:10)).toFixed(2)],
+  ['총 최종 Weight',a.edges.reduce((s,r)=>s+r[2],0),b.edges.reduce((s,r)=>s+r[2],0)],
+  ['극대 클리크',groupSummary(a),groupSummary(b)]
+ ]);
+ const transitions=table(['구분','기준안','현재안'],[['원문 발화 수',messages.length,messages.length],['세션 수',a.sessions,b.sessions]])+
+ (deltas.length?table(['경계 · 분','간격','작성자','기준안','현재안'],deltas):'<p>세션과 연속 발화의 판정은 같았습니다.</p>');
+ const cells=changed.length?table(['행 → 열','기준 집계','현재 집계','기준 최종','현재 최종'],changed):'<p>최종 관계 행렬의 모든 셀이 같습니다.</p>';
+ const scoresTable=table(['참여자','내향 차수','외향 차수','내향 강도','외향 강도','매개중심성'],ids.map((id,k)=>[id,...nodeMetrics(a,k).map((v,j)=>v+' → '+nodeMetrics(b,k)[j])]));
+ const model=table(['해석 단위','기준안','현재안'],[
+   ['X의 A행 B열',a.x[0][1],b.x[0][1]],['X의 B행 A열',a.x[1][0],b.x[1][0]],
+   ['Y의 A행 B열',a.ties[0][1],b.ties[0][1]],['QAP 상관 r / 양측 p',formatQap(a),formatQap(b)],
+   ['QAP 회귀 · 관심도 X의 b / 양측 p',i>=5?formatRegression(a,old):'QAP 단계에서 계산',i>=5?formatRegression(b,cur):'QAP 단계에서 계산']
+ ])+'<p>'+types[cur.method]+'</p><p>QAP 상관의 양측 p는 |r|가 관찰값 이상인 노드 순열의 비율입니다. QAP 회귀에서 관심도 X의 b는 관심도 행렬 값이 1단위 증가할 때 Y의 예측 변화량입니다. 통제 행렬을 선택하면 발화량 조건이 같은 쌍들의 차이를 비교합니다. Y를 비방향으로 읽을 때는 대칭 X를 사용합니다.</p>';
+ const chapter=[
+  '<p>같은 원문으로 비교합니다. 측정 조건이 달라져도 원래 연구 질문은 그대로 두고, 비교안이 여전히 그 질문에 답하는 자료인지 확인하세요.</p>'+transitions,
+  '<p>경과 분과 원문은 고정되어 있습니다. 6→40분 간격은 34분입니다. 기준을 33분에서 34분으로 바꾸면 이 경계를 가르는 판정이 달라집니다.</p>'+transitions,
+  '<p>'+relationType+'</p>'+cells,
+  '<p>'+relationType+'</p><div class="grid"><div><h4>기준안</h4>'+nodeGraph(a.ties,null,'compare-before',a.directed)+showMatrix(a.ties)+'</div><div><h4>현재안</h4>'+nodeGraph(b.ties,null,'compare-after',b.directed)+showMatrix(b.ties)+'</div></div>'+cells,
+  structure+scoresTable+'<p>각 칸은 기준안 → 현재안입니다. Weight만 바뀌고 연결 유무가 같다면 차수와 이 실습의 비가중 매개 값은 같습니다. 방향 규칙을 바꾸면 가능한 관계 수와 최단경로도 달라질 수 있습니다.</p>',
+  model,
+  '<p>DCL에서 비교할 때는 어느 조건을 바꾸었는지 먼저 표시하세요. 아래 표는 두 설정에서 같은 X·Y를 비교한다는 뜻이 아니라, 어떤 선택 때문에 입력과 출력이 달라졌는지 보여 줍니다. 아래 단계의 CSV 버튼은 따라가기 본문의 기준값을 내보냅니다.</p>'+structure+model
+ ];
+ return '<section class="walk-comparison"><h4>조건 바꾸기 · 기준안과 현재안</h4><p>한 번에 한 조건만 바꾸면 어떤 규칙이 결과를 바꿨는지 설명하기 쉽습니다. 숫자 칸은 1씩 조절할 수 있습니다.</p>'+control+
+ '<div class="row"><button id="compare-pin" type="button">현재안을 기준안으로 저장</button><button id="compare-reset" type="button">처음 설정으로 복원</button><button id="compare-preset" type="button">'+(i<2?'경계 실험 · 33 → 34분':i<5?'가중치 실험 · 최소 1 → 2':i===5?'속성 실험 · A 4 → 5점':'회귀 실험 · 송신자 발화량 추가')+'</button></div>'+settings+chapter[i]+'</section>';
+}
 const region=el('walkthrough-content');
 region.innerHTML='<p>AI 개발 오픈채팅의 가상 로그입니다. 로그에 보이는 발화와 분석을 위해 정한 관계를 단계별로 대조하세요.</p><nav class="walk-steps" aria-label="분석 단계"></nav><div id="walk-sheet"></div>';
 const nav=region.querySelector('nav');
@@ -25,17 +133,17 @@ names.forEach((name,i)=>{
  const button=document.createElement('button');button.type='button';button.textContent=(i+1)+'. '+name;
  button.onclick=()=>show(i);nav.append(button);
 });
-function nodeGraph(ties,chosen,prefix='walk'){
+function nodeGraph(ties,chosen,prefix='walk',directed=true){
  const vertices=[[74,120],[194,48],[218,178],[357,177],[357,48]];
  const arrows=ties.flatMap((row,i)=>row.flatMap((weight,j)=>{
-  if(!weight)return [];
+  if(!weight||!directed&&i>j)return [];
   const [ax,ay]=vertices[i],[bx,by]=vertices[j],dx=bx-ax,dy=by-ay;
-  const length=Math.hypot(dx,dy),ux=dx/length,uy=dy/length,offset=ties[j][i]?9:0;
+  const length=Math.hypot(dx,dy),ux=dx/length,uy=dy/length,offset=directed&&ties[j][i]?9:0;
   const x1=ax+21*ux-offset*uy,y1=ay+21*uy+offset*ux;
   const x2=bx-26*ux-offset*uy,y2=by-26*uy+offset*ux;
   const active=chosen?.[0]===i&&chosen?.[1]===j;
   const color=colors[active?1:0];
-  return '<g><line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+color+'" stroke-width="'+(active?4:2)+'" marker-end="url(#'+prefix+'-arrow-'+Number(active)+')"/><text class="edge-weight" x="'+((x1+x2)/2-7*uy)+'" y="'+((y1+y2)/2+7*ux)+'">'+weight+'</text></g>';
+  return '<g><line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+color+'" stroke-width="'+(active?4:2)+'"'+(directed?' marker-end="url(#'+prefix+'-arrow-'+Number(active)+')"':'')+'/><text class="edge-weight" x="'+((x1+x2)/2-7*uy)+'" y="'+((y1+y2)/2+7*ux)+'">'+weight+'</text></g>';
  }));
  return '<svg class="walk-graph" viewBox="0 0 430 245" role="img" aria-label="방향 엣지와 Weight. 같은 값은 엣지리스트에서도 확인할 수 있습니다."><defs>'+colors.map((c,i)=>'<marker id="'+prefix+'-arrow-'+i+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="'+c+'"/></marker>').join('')+'</defs>'+arrows.join('')+vertices.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="19"/><text class="node-label" x="'+x+'" y="'+(y+5)+'">'+ids[i]+'</text>').join('')+'</svg>';
 }
@@ -156,6 +264,7 @@ function show(i){
  const rows=edgeRows(ties);
  const current=ids[edge[0]]+' → '+ids[edge[1]];
  const picked=transitions.filter(r=>r[2]===edge[0]&&r[3]===edge[1]&&r[4]==='엣지 집계');
+ const check=recall(i);
  const steps=[
  '<p><strong>주제</strong> · AI 개발 오픈채팅방에서 관심도가 비슷한 참여자끼리 더 자주 이어서 말하는지 살펴봅니다.</p><p><strong>선정 이유</strong> · 전체 발화량만 보면 누가 누구와 교류했는지 알기 어렵습니다. 같은 참여자 쌍의 관심도 차이와 방향별 발화 전환을 맞춰 보면 연구 질문에 답할 수 있습니다.</p><p><strong>측정 규칙</strong> · 노드는 작성자, 엣지는 같은 세션에서 다른 작성자로 넘어간 발화 전환, Weight는 같은 방향 전환의 반복 수입니다. 명시적으로 답장했는지는 이 로그에서 확인할 수 없으므로 결과는 발화 인접성을 뜻합니다.</p>',
  '<p>시작 시각을 09:00으로 놓고 경과 분을 기록했습니다. 0분과 1분의 A 발화는 같은 세션에서 연달아 나왔으므로 한 묶음입니다. 6→40분은 34분이므로 30분 초과 규칙에서 세션을 분리합니다.</p>'+table(['시각','작성자','가상 원문'],messages.map(([m,id,msg])=>[String(9+Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),id,msg])),
@@ -166,21 +275,48 @@ function show(i){
  qapStory(ties),
  dclGuide(ties)
  ];
- el('walk-sheet').innerHTML='<div class="row"><label for="walk-gap">세션 구분</label><select id="walk-gap"><option value="30"'+(gap===30?' selected':'')+'>30분 초과</option><option value="40"'+(gap===40?' selected':'')+'>40분 초과</option></select></div><h3>'+(i+1)+'. '+names[i]+'</h3>'+steps[i]+
+ el('walk-sheet').innerHTML='<h3>'+(i+1)+'. '+names[i]+'</h3>'+check.html+'<details class="walk-reference"><summary>공통 예시의 계산과 해설</summary><div class="row"><label for="walk-gap">예시 세션 구분</label><select id="walk-gap"><option value="30"'+(gap===30?' selected':'')+'>30분 초과</option><option value="40"'+(gap===40?' selected':'')+'>40분 초과</option></select></div>'+steps[i]+'</details>'+compareStage(i)+
  '<div class="row">'+(i>0?'<button id="walk-prev">이전 단계</button>':'')+(i<names.length-1?'<button id="walk-next">다음 단계</button>':'')+'<button id="walk-load">이 데이터를 자유 실습에 넣기</button></div>';
  [...nav.children].forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
- el('walk-gap').onchange=e=>{gap=+e.target.value;show(stage);el('walk-gap').focus()};
+ el('walk-gap').onchange=e=>{gap=+e.target.value;show(stage);el('walk-gap').closest('details').open=true;el('walk-gap').focus()};
+ el('walk-sheet').querySelector('.walk-recall').onclick=e=>{
+   if(e.target.dataset.recall===undefined)return;
+   const right=+e.target.dataset.recall===check.answer;
+   if(right){save(check.key,'1');e.currentTarget.querySelector('summary').textContent='선행 개념 점검 · '+concepts[i][0]+' · 확인 완료'}
+   el('walk-recall-feedback').textContent=(right?'맞았습니다. ':'다시 확인해 보세요. ')+check.why;
+ };
+ for(const [key,min,max] of [['gap',0,240],['cut',1,20],['min',2,5],['a',1,5]]){
+   el('compare-'+key).onchange=e=>{
+     const value=e.target.valueAsNumber;
+     if(!Number.isInteger(value)||value<min||value>max){e.target.value=compareConfig[key];return}
+     compareConfig[key]=value;show(i);el('compare-'+key).focus();
+   };
+ }
+ for(const key of ['mode','method','binary','control']){
+   el('compare-'+key).onchange=e=>{
+     compareConfig[key]=key==='binary'?e.target.value==='true':e.target.value;show(i);el('compare-'+key).focus();
+   };
+ }
+ el('compare-pin').onclick=()=>{base={...compareConfig};show(i);el('compare-pin').focus()};
+ el('compare-reset').onclick=()=>{base={...defaults};compareConfig={...defaults};show(i);el('compare-reset').focus()};
+ el('compare-preset').onclick=()=>{
+   const change=i<2?['gap',33,34]:i<5?['cut',1,2]:i===5?['a',4,5]:['control','none','sender'];
+   const [key,from,to]=change;
+   base={...defaults,[key]:from};
+   compareConfig={...defaults,[key]:to};
+   show(i);el('compare-preset').focus();
+ };
  el('walk-prev')?.addEventListener('click',()=>jump(i-1));
  el('walk-next')?.addEventListener('click',()=>jump(i+1));
  el('walk-edge-select')?.addEventListener('click',e=>{
   const key=e.target.dataset.edge;
-  if(key){edge=[...key].map(id=>ids.indexOf(id));show(i);el('walk-edge-select').querySelector('[data-edge="'+key+'"]').focus()}
+  if(key){edge=[...key].map(id=>ids.indexOf(id));show(i);el('walk-edge-select').closest('details').open=true;el('walk-edge-select').querySelector('[data-edge="'+key+'"]').focus()}
  });
  el('walk-load').onclick=()=>{
-  el('log').value=example;el('gap').value=gap;el('cut').value=1;el('binary').checked=false;
-  el('direction').value='forward';el('minimum').value=3;el('method').value='절대차';
+  el('log').value=example;el('gap').value=compareConfig.gap;el('cut').value=compareConfig.cut;el('binary').checked=compareConfig.binary;
+  el('direction').value=compareConfig.mode;el('minimum').value=compareConfig.min;el('method').value=compareConfig.method;
   el('outcome').value='ties';
-  el('scores').querySelectorAll('input').forEach((input,k)=>input.value=scores[k]);
+  el('scores').querySelectorAll('input').forEach((input,k)=>input.value=k===0?compareConfig.a:scores[k]);
   el('update').click();el('baseline').click();location.hash='lab';
  };
  el('walk-download-y')?.addEventListener('click',()=>saveCsv('Y-chat-network.csv',','+ids.join(','),ties.map((r,k)=>[ids[k],...r])));
