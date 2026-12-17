@@ -1,10 +1,21 @@
 <!doctype html>
-<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3a5f">
 <title>네트워크 분석 실습실</title>
-<link rel="stylesheet" href="style.css">
-<header><p>소셜네트워크와소셜마이닝 · 기말 대비</p><h1>네트워크 분석 실습실</h1><p>오픈채팅 기록에서 연구 결과까지. 분석 기준을 바꾸고 결과를 설명해 보세요.</p></header>
-<nav aria-label="학습 메뉴"><a href="#concept">개념</a><a href="#lab">DCL 실습</a><a href="#persona">페르소나</a><a href="#results">결과표</a><a href="#exam">사례 문제</a><a href="#design">연구 설계</a></nav>
+<link rel="stylesheet" href="theme.css">
+<header class="top"><a class="brand" href="#home">소셜네트워크 <b>기말</b></a><div class="top-sub">네트워크 분석</div></header>
+<nav class="tabs" aria-label="학습 메뉴"><a href="#home"><span class="ic" aria-hidden="true">⌂</span>홈</a><a href="#concept"><span class="ic" aria-hidden="true">✎</span>개념</a><a href="#lab"><span class="ic" aria-hidden="true">▦</span>실습</a><a href="#exam"><span class="ic" aria-hidden="true">✓</span>문제풀이</a><a href="#design"><span class="ic" aria-hidden="true">▤</span>연구설계</a></nav>
 <main>
+<div id="home" data-view="home">
+<section class="card hero"><h1>네트워크 분석 실습실</h1><p>오픈채팅 기록에서 연구 결과까지. 기준을 하나씩 바꾸고 결과를 설명해 보세요.</p><a class="btn" href="#lab">실습 시작</a></section>
+<div class="grid2 home-menu">
+<a class="list-item" href="#concept"><span class="ti">기말 개념과 페르소나</span><span class="small muted">조작적 정의와 속성의 근거 확인</span></a>
+<a class="list-item" href="#regression"><span class="ti">MR-QAP · LR-QAP</span><span class="small muted">같은 자료로 모형 비교</span></a>
+<a class="list-item" href="#exam"><span class="ti">사례 문제와 결과표</span><span class="small muted">답안을 쓰고 해설 확인</span></a>
+<a class="list-item" href="#design"><span class="ti">연구 설계 서술형</span><span class="small muted">연구 질문부터 결과 해석까지</span></a>
+</div>
+<p class="small muted">용어 옆 숫자를 누르면 정의, 사례, 해석, 활용 단계를 확인할 수 있어요.</p>
+</div>
 <section id="concept"><h2>개념과 방법</h2><div id="lessons"></div></section>
 <section id="lab"><h2>DCL 흐름 실습</h2><p>가상 오픈채팅 사례입니다. A–E는 참여자 ID이고 숫자는 첫 메시지부터 지난 분입니다.</p>
 <div class="grid"><div><label for="log">발화 기록 · 분,ID</label><textarea id="log" rows="9">0,A
@@ -60,4 +71,5 @@
 <dialog id="term-dialog" aria-labelledby="term-title"><button id="term-close" type="button">닫기</button><h2 id="term-title"></h2><dl id="term-body"></dl></dialog>
 <script src="content.js"></script><script src="analysis.js"></script><script src="app.js"></script><script src="extensions.js"></script>
 <script src="glossary.js"></script>
+<script src="navigation.js"></script>
 </html>
