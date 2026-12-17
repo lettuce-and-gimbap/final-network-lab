@@ -138,6 +138,11 @@ footer{text-align:center;padding:12px 16px;color:var(--muted);font-size:13px}
 .walk-settings label{display:grid;align-content:start;gap:4px}
 .walk-settings input,.walk-settings select{width:100%}
 .walk-recall{background:var(--accbg)}
+.calc-steps{list-style:none;padding:0;display:grid;gap:9px}
+.calc-steps li{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.calc-steps input{width:min(9rem,100%)}
+.calc-feedback:empty{display:none}
+.calc-feedback{background:var(--accbg);padding:8px;border-radius:8px}
 @media(max-width:540px){
   .course-flow{grid-template-columns:1fr}
   .course-flow li:not(:last-child)::after{content:'↓';right:50%;top:auto;bottom:-20px}

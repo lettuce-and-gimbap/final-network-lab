@@ -271,7 +271,7 @@ function show(i){
  '<p>앞선 발화 작성자가 뒤의 다른 작성자와 같은 세션에 있으면, 이전→이후에 1을 더합니다. 현재는 '+sessions+'개 세션입니다.</p>'+table(['분','작성자 전환','판정'],transitions.map(r=>[r[0]+' → '+r[1],ids[r[2]]+' → '+ids[r[3]],r[4]]))+
  '<h4>같은 방향 전환을 합친 엣지리스트</h4>'+table(['Source','Target','Weight'],rows),
  '<p>관계 '+current+'를 선택했습니다. 해당 엣지는 '+(picked.length?picked.map(r=>r[0]+'→'+r[1]+'분').join(', ')+' 전환 '+picked.length+'건에서 생겼습니다.':'현재 시간 규칙에서 관찰되지 않았습니다.')+'</p><div id="walk-edge-select" class="row">'+rows.map(([a,b,n])=>'<button type="button" data-edge="'+a+b+'" aria-pressed="'+(a===ids[edge[0]]&&b===ids[edge[1]])+'">'+a+' → '+b+' · '+n+'</button>').join('')+'</div>'+nodeGraph(ties,edge)+markedMatrix(ties)+'<p>화살표의 꼬리는 행, 머리는 열, 화살표 옆 숫자는 Weight입니다. 예를 들어 '+current+'의 Weight는 '+ties[edge[0]][edge[1]]+'입니다.</p>',
- figures(ties),
+ figures(ties)+'<p><a class="btn sm" href="#calculations">밀도와 중심성을 직접 계산해 보기</a></p>',
  qapStory(ties),
  dclGuide(ties)
  ];
