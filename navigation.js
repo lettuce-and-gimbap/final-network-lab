@@ -1,6 +1,6 @@
 {
   const views={
-    home:['home'],
+    home:['home','course-map'],
     concept:['concept','persona'],
     lab:['lab','regression'],
     exam:['exam','results'],

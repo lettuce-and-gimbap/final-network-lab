@@ -9,6 +9,7 @@
 <div id="home" data-view="home">
 <section class="card hero"><h1>네트워크 분석 실습실</h1><p>오픈채팅 기록에서 연구 결과까지. 기준을 하나씩 바꾸고 결과를 설명해 보세요.</p><a class="btn" href="#lab">실습 시작</a></section>
 <div class="grid2 home-menu">
+<a class="list-item" href="#course-map"><span class="ti">한 학기 학습 지도</span><span class="small muted">관계 정의부터 결과 발표까지 네 장으로 보기</span></a>
 <a class="list-item" href="#sources"><span class="ti">주차별 원문과 교재 찾아보기</span><span class="small muted">9–14주차 · 중간고사에서 이어지는 개념</span></a>
 <a class="list-item" href="#cases"><span class="ti">주제 선택부터 분석까지</span><span class="small muted">여러 사례에서 연구 질문을 만들고 결과 비교</span></a>
 <a class="list-item" href="#concept"><span class="ti">기말 개념과 페르소나</span><span class="small muted">조작적 정의와 속성의 근거 확인</span></a>
@@ -71,11 +72,13 @@
 <details><summary>프롬프트 설계와 타당도 점검</summary><p>역할 지정 → 기간·형식·참여자 ID 정의 → 구성개념과 문항 설정 → 문항별 원문 근거 추출 → 척도·판단불가 규칙 → ID·문항·점수·근거·확신도 출력 → 역문항 처리 및 구성개념 평균 → 속성 행렬 변환.</p><p>간접 단서를 허용하면 결측은 줄고 과잉 추론 위험은 커집니다. 독립 근거가 두 개 필요하면 추론은 보수적이지만 조용한 참여자가 분석에서 더 많이 빠질 수 있습니다. 사람 코더, 자기보고 설문, 재실행 결과와 비교해 타당도와 안정성을 점검하세요. NA를 0점으로 입력하면 판단불가와 낮은 점수가 섞입니다.</p></details></section>
 <section id="cases"><h2>주제 선택부터 분석까지</h2><div id="case-workbench"></div></section>
 <section id="sources"><h2>원문 자료실</h2><div id="source-library"></div></section>
+<section id="course-map"><h2>한 학기 학습 지도</h2><div id="course-diagrams"></div></section>
 </main><footer>강의 9–14주차 · 중간고사 선행 개념 · 과제 1·2</footer>
 <dialog id="term-dialog" aria-labelledby="term-title"><button id="term-close" type="button">닫기</button><h2 id="term-title"></h2><dl id="term-body"></dl><a href="#sources" id="term-source" class="btn sm">관련 원문 찾아보기</a></dialog>
 <script src="content.js"></script><script src="analysis.js"></script><script src="app.js"></script><script src="extensions.js"></script>
 <script src="glossary.js"></script>
 <script src="sources.js"></script>
 <script src="cases.js"></script>
+<script src="course-map.js"></script>
 <script src="navigation.js"></script>
 </html>
