@@ -121,12 +121,8 @@ el('run-reg').onclick=()=>{
   if(!current||el('error').textContent){
     el('reg-output').textContent='위 네트워크 입력을 확인하세요.';return;
   }
-  const logit=el('reg-family').value==='logit';
-  const cut=el('reg-cut').valueAsNumber;
-  if(logit&&(!Number.isInteger(cut)||cut<1)){
-    el('reg-output').textContent='이진 기준은 1 이상의 정수로 입력하세요.';return;
-  }
-  const y=matrix((i,j)=>logit?Number(current.ties[i][j]>=cut):current.ties[i][j]);
+  const logit=false;
+  const y=current.ties;
   const scores=[...el('scores').querySelectorAll('input')].map(e=>e.valueAsNumber);
   const values=[scores,[4,5,2,1,3]];
   el('reg-output').innerHTML='<p>같은 Y를 두 모형에 사용합니다. 비대각 20셀을 사용하고, Y를 같은 행·열 순열로 120회 재배치합니다. 양측 p는 |b|가 관찰값 이상인 순열 비율입니다. DCL에서 선택한 순열 방식과 결과가 다를 수 있습니다.</p>'+

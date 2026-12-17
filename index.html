@@ -9,11 +9,12 @@
 <div id="home" data-view="home">
 <section class="card hero"><h1>네트워크 분석 실습실</h1><p>오픈채팅 기록에서 연구 결과까지. 기준을 하나씩 바꾸고 결과를 설명해 보세요.</p><a class="btn" href="#lab">실습 시작</a></section>
 <div class="grid2 home-menu">
+<a class="list-item" href="#walkthrough"><span class="ti">오픈채팅 한 사례 끝까지 따라가기</span><span class="small muted">원문 발화, 그래프, 행렬, 중심성, QAP를 같은 숫자로 연결</span></a>
 <a class="list-item" href="#course-map"><span class="ti">한 학기 학습 지도</span><span class="small muted">관계 정의부터 결과 발표까지 네 장으로 보기</span></a>
 <a class="list-item" href="#sources"><span class="ti">주차별 원문과 교재 찾아보기</span><span class="small muted">9–14주차 · 중간고사에서 이어지는 개념</span></a>
 <a class="list-item" href="#cases"><span class="ti">주제 선택부터 분석까지</span><span class="small muted">여러 사례에서 연구 질문을 만들고 결과 비교</span></a>
 <a class="list-item" href="#concept"><span class="ti">기말 개념과 페르소나</span><span class="small muted">조작적 정의와 속성의 근거 확인</span></a>
-<a class="list-item" href="#regression"><span class="ti">MR-QAP · LR-QAP</span><span class="small muted">같은 자료로 모형 비교</span></a>
+<a class="list-item" href="#regression"><span class="ti">MR-QAP</span><span class="small muted">같은 자료로 모형 비교</span></a>
 <a class="list-item" href="#exam"><span class="ti">사례 문제와 결과표</span><span class="small muted">답안을 쓰고 해설 확인</span></a>
 <a class="list-item" href="#design"><span class="ti">연구 설계 서술형</span><span class="small muted">연구 질문부터 결과 해석까지</span></a>
 </div>
@@ -54,15 +55,13 @@
 <label for="outcome">QAP 종속행렬</label><select id="outcome"><option value="ties">대화 관계</option><option value="belonging">가상 소속감 차이</option></select>
 <button id="qap">QAP 순열검정 실행</button><p id="qap-result" aria-live="polite"></p>
 </section>
-<section id="regression"><h2>MR-QAP · LR-QAP 비교 실습</h2>
+<section id="regression"><h2>MR-QAP 비교 실습</h2>
 <p>X1은 위에서 지정한 A–E 속성값이며, X2는 가상 소속감 [4, 5, 2, 1, 3]입니다. Y는 위 실습의 관계 행렬입니다.</p>
-<label>모형 <select id="reg-family"><option value="linear">MR-QAP · 선형</option><option value="logit">LR-QAP · 로지스틱</option></select></label>
-<label>이진 Y의 연결 기준 · 최종 Weight 이상 <input id="reg-cut" type="number" min="1" step="1" value="1"></label>
 <div id="reg-controls" class="grid"></div>
 <button id="run-reg">두 설정 비교</button>
-<div id="reg-output" aria-live="polite"></div>
+<div id="reg-output" aria-live="polite"></div><details><summary>참고 개념 · LR-QAP</summary><p>LR-QAP는 관계가 0 또는 1일 때 X가 관계가 생길 오즈와 어떻게 연결되는지 묻는 방법입니다. 수업 사례에서는 QAP 상관과 MR-QAP 선형회귀를 실습합니다.</p></details>
 </section>
-<section id="results"><h2>DCL 결과표 판독</h2><label for="report">결과표 선택</label><select id="report"><option value="sq">팀 프로젝트 SQ1 · MR-QAP</option><option value="mr">과제 2 · MR-QAP</option><option value="lr">과제 2 · LR-QAP</option></select><div id="report-body"></div></section>
+<section id="results"><h2>DCL 결과표 판독</h2><label for="report">결과표 선택</label><select id="report"><option value="sq">팀 프로젝트 SQ1 · MR-QAP</option><option value="mr">과제 2 · MR-QAP</option></select><div id="report-body"></div></section>
 <section id="exam"><h2>사례 기반 문제</h2><p id="progress"></p><div id="questions"></div></section>
 <section id="design"><h2>연구 설계 서술형</h2><p>관심 있는 방 하나를 골라 아래 순서대로 답안을 작성하세요. 입력은 이 브라우저에 저장됩니다.</p><div id="writing"></div></section>
 <section id="persona"><h2>페르소나 분석 · 근거 규칙 비교</h2>
@@ -73,6 +72,7 @@
 <section id="cases"><h2>주제 선택부터 분석까지</h2><div id="case-workbench"></div></section>
 <section id="sources"><h2>원문 자료실</h2><div id="source-library"></div></section>
 <section id="course-map"><h2>한 학기 학습 지도</h2><div id="course-diagrams"></div></section>
+<section id="walkthrough"><h2>오픈채팅 분석 · 처음부터 끝까지</h2><div id="walkthrough-content"></div></section>
 </main><footer>강의 9–14주차 · 중간고사 선행 개념 · 과제 1·2</footer>
 <dialog id="term-dialog" aria-labelledby="term-title"><button id="term-close" type="button">닫기</button><h2 id="term-title"></h2><dl id="term-body"></dl><a href="#sources" id="term-source" class="btn sm">관련 원문 찾아보기</a></dialog>
 <script src="content.js"></script><script src="analysis.js"></script><script src="app.js"></script><script src="extensions.js"></script>
@@ -80,5 +80,6 @@
 <script src="sources.js"></script>
 <script src="cases.js"></script>
 <script src="course-map.js"></script>
+<script src="walkthrough.js"></script>
 <script src="navigation.js"></script>
 </html>

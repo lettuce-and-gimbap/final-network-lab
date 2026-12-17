@@ -17,7 +17,7 @@ const diagrams=[
  ],check:'중심 질문 · 문항 근거를 엄격하게 하면 어떤 결측이 늘며, 세션 기준을 바꾸면 어떤 엣지가 생기나요?',target:'persona',action:'페르소나 규칙 비교'},
  {title:'4. 행렬을 검정하고 연구 이야기로 보고하기',weeks:'13–14주차 · 순열검정·결과 해석',steps:[
   ['X와 Y 정렬','X: 소속감 절대차 │ Y: 교류 횟수','같은 사람 쌍이 같은 셀에 오게 정렬하고 대각선을 제외합니다.'],
-  ['질문에 맞는 모형','QAP / MR-QAP / LR-QAP','두 행렬의 동행, 다른 X를 고려한 관계, 이진 사건의 오즈라는 세 질문을 구분합니다.'],
+  ['질문에 맞는 모형','QAP 상관 / MR-QAP','두 행렬이 함께 변하는지, 다른 X를 고려했을 때 각 X와 Y가 어떤 관계인지 구분합니다.'],
   ['결과와 한계','수치 → 의미 → 대안 설명','관계 정의, 시각화, 계수와 순열 p, 해석 범위, 다른 기준에서도 결론이 남는지 설명합니다.']
  ],check:'중심 질문 · 유사한 사람끼리 더 연결된 결과만으로 유사성의 원인이 선택인지 영향인지 말할 수 있을까요?',target:'regression',action:'모형 비교 실습'}
 ];
@@ -25,7 +25,8 @@ const container=el('course-diagrams');
 container.innerHTML='<div class="row" id="diagram-choices" aria-label="그림 선택"></div><div id="diagram-sheet"></div>';
 function showDiagram(index){
   const d=diagrams[index];
-  el('diagram-sheet').innerHTML='<figure class="course-sheet"><figcaption><p class="tag">'+d.weeks+'</p><h3>'+d.title+'</h3></figcaption><ol class="course-flow">'+d.steps.map(([step,example,meaning])=>'<li><strong>'+step+'</strong><span>'+example+'</span><p>'+meaning+'</p></li>').join('')+'</ol><p class="course-check">'+d.check+'</p><a href="#'+d.target+'" class="btn sm">'+d.action+'</a></figure>';
+  el('diagram-sheet').innerHTML='<figure class="course-sheet"><figcaption><p class="tag">'+d.weeks+'</p><h3>'+d.title+'</h3></figcaption><ol class="course-flow">'+d.steps.map(([step,example,meaning])=>'<li><strong>'+step+'</strong><span>'+example+'</span><p>'+meaning+'</p></li>').join('')+'</ol><div id="diagram-network"></div><p class="course-check">'+d.check+'</p><a href="#'+d.target+'" class="btn sm">'+d.action+'</a> <a href="#walkthrough" class="btn sm">공통 사례 따라가기</a></figure>';
+  document.dispatchEvent(new Event('course-diagram-rendered'));
   [...el('diagram-choices').children].forEach((button,i)=>{
     button.classList.toggle('on',i===index);
     button.setAttribute('aria-pressed',String(i===index));
