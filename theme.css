@@ -108,4 +108,10 @@ footer{text-align:center;padding:12px 16px;color:var(--muted);font-size:13px}
 #term-close{float:right;margin:0 0 8px 12px}
 #term-body dt{font-weight:700;color:var(--acc2);margin-top:10px}
 #term-body dd{margin:2px 0 0}
+#source-reader{width:min(980px,calc(100% - 16px));max-height:92vh;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r)}
+#source-reader::backdrop{background:#12151bad}
+#source-frame{display:block;width:100%;height:65vh;border:1px solid var(--line);border-radius:10px}
+#source-close{float:right}
+#source-list li{overflow-wrap:anywhere}
+#case-result{scroll-margin-top:70px;border-top:1px solid var(--line);margin-top:12px}
 

@@ -4,7 +4,8 @@
     concept:['concept','persona'],
     lab:['lab','regression'],
     exam:['exam','results'],
-    design:['design']
+    cases:['cases','design'],
+    sources:['sources']
   };
   function navigate(){
     const target=location.hash.slice(1)||'home';

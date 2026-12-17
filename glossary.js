@@ -46,6 +46,16 @@ function show(index,title){
   dialog.showModal();
 }
 document.getElementById('term-close').onclick=()=>dialog.close();
+document.getElementById('term-source').onclick=()=>{
+  dialog.close();
+  const search=document.getElementById('source-search');
+  if(!search)return;
+  const title=document.getElementById('term-title').textContent;
+  const stem=/중심성|차수|강도/.test(title)?'중심성':/QAP|순열|오즈/.test(title)?'QAP':/클리크|팩션/.test(title)?'클리크':/페르소나|프롬프트|판단불가/.test(title)?'페르소나':/세션|엣지|Weight/.test(title)?'세션':'';
+  document.getElementById('source-group').value='전체';
+  search.value=stem;
+  search.dispatchEvent(new Event('input'));
+};
 const seen=new WeakSet();
 function annotate(){
   document.querySelectorAll('main h2, main h3, main h4, main label, main th, main td, main legend, main p, main summary').forEach(element=>{
