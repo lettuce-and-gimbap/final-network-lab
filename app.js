@@ -59,6 +59,8 @@ function compare(values,now){
   '<details><summary>현재 발화 전환 전체 보기</summary>'+table(['이전 분','이후 분','이전 작성자','이후 작성자','판정'],runs[1].transitions.map(r=>[r[0],r[1],ids[r[2]],ids[r[3]],r[4]]))+'</details>'+
   '<h4>관계 집계 → Weight 컷 → 이진화</h4><p>Weight가 최소 기준 미만이면 엣지를 지웁니다. 비방향 행렬의 대칭 셀은 아래 변화표에 각각 표시됩니다.</p>'+
   (edges.length?table(['셀','기준 집계','현재 집계','기준 최종','현재 최종'],edges):'<p>최종 관계 셀에 변화가 없습니다.</p>')+
+  '<p>엣지리스트에서 달라진 행은 '+(edges.length?edges.map(r=>r[0]+' '+r[3]+' → '+r[4]).join(', '):'없음')+'입니다. 0은 해당 방향의 행이 엣지리스트에 없다는 뜻입니다. 발화 간격만 바꾸었을 때 새 행의 Weight는 이전에 다른 세션으로 분리했던 연속 발화가 합쳐지면서 추가된 전환 횟수입니다.</p>'+
+  '<details><summary>기준안과 현재안 엣지리스트 전체 나란히 보기</summary><div class="grid">'+runs.map((run,k)=>'<div><h4>'+(k?'현재안':'기준안')+'</h4>'+table(['Source','Target','Weight'],run.ties.flatMap((row,i)=>row.flatMap((v,j)=>v&&(['forward','reverse'].includes(both[k].mode)||i<j)?[[ids[i],ids[j],v]]:[])))+'</div>').join('')+'</div></details>'+
   '<h4>구조 변화가 노드 지표에 미치는 영향</h4>'+table(['ID','내향 차수','외향 차수','내향 강도','매개중심성','최대 클리크 크기','클리크 개수'],ids.map((id,i)=>[id,...metrics[0][i].map((v,j)=>v+' → '+metrics[1][i][j])]))+
   '<h4>속성 변환 비교</h4><div class="grid">'+attrs.map((m,i)=>'<div><strong>'+both[i].method+'</strong><p>'+reasons[Object.keys(conversions).indexOf(both[i].method)]+'</p>'+showMatrix(m)+'</div>').join('')+'</div>'+
   '<p>예측 점검 · 위 변화에서 가장 먼저 바뀐 단계가 어디인지, 표에서 어떤 행 또는 셀이 그 증거인지 설명해 보세요.</p>';

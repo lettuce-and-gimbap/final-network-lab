@@ -2,7 +2,7 @@
   const views={
     home:['home','course-map','walkthrough'],
     concept:['concept','persona'],
-    lab:['lab','regression','calculations'],
+    lab:['lab','regression','calculations','conversion-guide'],
     exam:['exam','results'],
     cases:['cases','design'],
     sources:['sources']
