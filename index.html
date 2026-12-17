@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>네트워크 분석 실습실</title>
+<link rel="stylesheet" href="style.css">
+<header><p>소셜네트워크와소셜마이닝 · 기말 대비</p><h1>네트워크 분석 실습실</h1><p>오픈채팅 기록에서 연구 결과까지. 분석 기준을 바꾸고 결과를 설명해 보세요.</p></header>
+<nav aria-label="학습 메뉴"><a href="#concept">개념</a><a href="#lab">DCL 실습</a><a href="#persona">페르소나</a><a href="#results">결과표</a><a href="#exam">사례 문제</a><a href="#design">연구 설계</a></nav>
+<main>
+<section id="concept"><h2>개념과 방법</h2><div id="lessons"></div></section>
+<section id="lab"><h2>DCL 흐름 실습</h2><p>가상 오픈채팅 사례입니다. A–E는 참여자 ID이고 숫자는 첫 메시지부터 지난 분입니다.</p>
+<div class="grid"><div><label for="log">발화 기록 · 분,ID</label><textarea id="log" rows="9">0,A
+1,A
+2,B
+3,C
+4,A
+5,B
+6,A
+40,D
+41,C
+42,D
+90,E</textarea></div><div>
+<label for="gap">세션 분리 기준 · 분</label><input id="gap" type="number" min="0" value="30">
+<label for="direction">엣지 방향</label><select id="direction"><option value="forward">이전 → 이후</option><option value="reverse">이후 → 이전</option><option value="either">비방향 · 어느 한 방향</option><option value="mutual">비방향 · 양방향 관찰</option></select>
+<label><input type="checkbox" id="binary"> 연결을 0/1로 이진화</label>
+<label for="cut">최소 Weight · 이진화 전에 적용</label><input id="cut" type="number" min="1" step="1" value="1">
+<label for="minimum">최소 클리크 크기</label><input id="minimum" type="number" min="2" max="5" value="3">
+</div></div>
+<button id="update">네트워크 계산</button> <button id="export">엣지리스트 CSV 저장</button>
+<p id="error" role="alert"></p><div id="network" aria-live="polite"></div>
+<h3>노드 속성을 쌍별 행렬로 변환</h3>
+<div id="scores" class="scores"></div>
+<label for="method">변환 방법</label><select id="method"></select>
+<div id="converted"></div>
+<h3>같은 자료로 기준안과 비교</h3>
+<p>먼저 하나의 설정만 바꿔 보세요. 아래 버튼으로 현재 설정을 기준안으로 삼을 수 있습니다. 로그와 속성값을 편집하면 양쪽에 함께 반영됩니다.</p>
+<button id="baseline">현재 설정을 기준안으로 고정</button>
+<div id="experiments"></div><div id="comparison" aria-live="polite"></div>
+<h3>팩션 분할 비교</h3>
+<div class="grid"><label>기준 집단 수 <select id="faction-base"><option>2</option><option>3</option><option>4</option></select></label><label>비교 집단 수 <select id="faction-current"><option>2</option><option selected>3</option><option>4</option></select></label></div>
+<div id="faction-output" aria-live="polite"></div>
+<label for="outcome">QAP 종속행렬</label><select id="outcome"><option value="ties">대화 관계</option><option value="belonging">가상 소속감 차이</option></select>
+<button id="qap">QAP 순열검정 실행</button><p id="qap-result" aria-live="polite"></p>
+</section>
+<section id="regression"><h2>MR-QAP · LR-QAP 비교 실습</h2>
+<p>X1은 위에서 지정한 A–E 속성값이며, X2는 가상 소속감 [4, 5, 2, 1, 3]입니다. Y는 위 실습의 관계 행렬입니다.</p>
+<label>모형 <select id="reg-family"><option value="linear">MR-QAP · 선형</option><option value="logit">LR-QAP · 로지스틱</option></select></label>
+<label>이진 Y의 연결 기준 · 최종 Weight 이상 <input id="reg-cut" type="number" min="1" step="1" value="1"></label>
+<div id="reg-controls" class="grid"></div>
+<button id="run-reg">두 설정 비교</button>
+<div id="reg-output" aria-live="polite"></div>
+</section>
+<section id="results"><h2>DCL 결과표 판독</h2><label for="report">결과표 선택</label><select id="report"><option value="sq">팀 프로젝트 SQ1 · MR-QAP</option><option value="mr">과제 2 · MR-QAP</option><option value="lr">과제 2 · LR-QAP</option></select><div id="report-body"></div></section>
+<section id="exam"><h2>사례 기반 문제</h2><p id="progress"></p><div id="questions"></div></section>
+<section id="design"><h2>연구 설계 서술형</h2><p>관심 있는 방 하나를 골라 아래 순서대로 답안을 작성하세요. 입력은 이 브라우저에 저장됩니다.</p><div id="writing"></div></section>
+<section id="persona"><h2>페르소나 분석 · 근거 규칙 비교</h2>
+<p>가상 발화 · “여기서 얻은 배포 팁으로 오류를 해결했어요.” “이 방에서는 혼자가 아니라 우리 팀에 있는 것 같아요.”</p>
+<label for="persona-rule">응답 근거 규칙</label><select id="persona-rule"><option value="one">명시적 근거 1개 이상</option><option value="two">독립적인 명시적 근거 2개 이상</option><option value="proxy">간접 단서도 허용</option></select>
+<div id="persona-output" aria-live="polite"></div>
+<details><summary>프롬프트 설계와 타당도 점검</summary><p>역할 지정 → 기간·형식·참여자 ID 정의 → 구성개념과 문항 설정 → 문항별 원문 근거 추출 → 척도·판단불가 규칙 → ID·문항·점수·근거·확신도 출력 → 역문항 처리 및 구성개념 평균 → 속성 행렬 변환.</p><p>간접 단서를 허용하면 결측은 줄고 과잉 추론 위험은 커집니다. 독립 근거가 두 개 필요하면 추론은 보수적이지만 조용한 참여자가 분석에서 더 많이 빠질 수 있습니다. 사람 코더, 자기보고 설문, 재실행 결과와 비교해 타당도와 안정성을 점검하세요. NA를 0점으로 입력하면 판단불가와 낮은 점수가 섞입니다.</p></details></section>
+</main><footer>강의 9–13주차 · 과제 1·2 · 오픈채팅과 소속감 팀 프로젝트</footer>
+<script src="content.js"></script><script src="analysis.js"></script><script src="app.js"></script><script src="extensions.js"></script>
+</html>
